@@ -7,6 +7,7 @@ on:
 
 permissions:
   contents: write
+  pull-requests: write
 
 jobs:
   build-tauri:
@@ -92,11 +93,23 @@ jobs:
           sed -i '' "s/version \".*\"/version \"${{ steps.version.outputs.version }}\"/" Casks/md-viewer.rb
           sed -i '' "s/sha256 \".*\"/sha256 \"${{ steps.sha.outputs.sha256 }}\"/" Casks/md-viewer.rb
 
-      - name: Commit and push
+      - name: Create PR for Cask update
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          VERSION: ${{ steps.version.outputs.version }}
+          TAG: ${{ github.ref_name }}
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
           git add Casks/md-viewer.rb
           git diff --staged --quiet && echo "No changes to commit" && exit 0
-          git commit -m "chore: update Homebrew Cask to v${{ steps.version.outputs.version }}"
-          git push
+          BRANCH="chore/update-homebrew-${TAG}"
+          git checkout -b "$BRANCH"
+          git commit -m "chore: update Homebrew Cask to v${VERSION}"
+          git push --set-upstream origin "$BRANCH"
+          gh pr create \
+            --title "chore: update Homebrew Cask to v${VERSION}" \
+            --body "Automated PR to update Homebrew Cask for release ${TAG}." \
+            --base "$DEFAULT_BRANCH"
+          gh pr merge --auto --squash
