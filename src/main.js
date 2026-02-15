@@ -264,16 +264,22 @@ async function setupCloseProtection() {
   // Modal button handlers
   elements.modalSaveAs.addEventListener('click', async () => {
     elements.unsavedModal.hidden = true;
+    pendingClose = false;
     const path = await saveFileAs();
     if (path) {
       await invoke('save_file', { path, content: state.currentContent });
+      state.originalContent = state.currentContent;
+      updateDirtyState();
+      await appWindow.close();
     }
-    await appWindow.close();
+    // If user cancelled the file picker, do nothing — they stay in the app
+    // pendingClose is already reset so the modal can trigger again
   });
 
   elements.modalDontSave.addEventListener('click', async () => {
     elements.unsavedModal.hidden = true;
-    state.isDirty = false; // Prevent re-triggering
+    pendingClose = false;
+    state.isDirty = false;
     await appWindow.close();
   });
 
