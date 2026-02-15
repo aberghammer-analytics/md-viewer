@@ -1,6 +1,6 @@
 cask "md-viewer" do
-  version "0.1.2"
-  sha256 "6074a74fc202178e2fc6d13d252ea605daccedba9775fcfc9615b9fdf5d95990"
+  version "0.1.3"
+  sha256 "b61735366c3fe03f3473243a41d5172b4fd85045a79ff4839be5a75266e0f54b"
 
   url "https://github.com/aberghammer-analytics/md-viewer/releases/download/v#{version}/md-viewer_#{version}_universal.dmg"
   name "md-viewer"
